@@ -11,14 +11,16 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String        @id @default(cuid())
   name          String?
-  email         String?   @unique
+  email         String?       @unique
   emailVerified DateTime?
   password      String?
   image         String?
   accounts      Account[]
   sessions      Session[]
+  patients      Patient[]
+  appointments  Appointment[]
 }
 
 model Account {
@@ -54,4 +56,37 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model Patient {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  notes       String?
+  
+  therapistId String
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  
+  appointments Appointment[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Appointment {
+  id          String   @id @default(cuid())
+  date        DateTime
+  duration    Int      @default(60)
+  status      String   @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED
+  notes       String?
+
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  
+  therapistId String
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
